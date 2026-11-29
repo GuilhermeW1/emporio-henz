@@ -1,5 +1,5 @@
 export class Product {
-    constructor(id = null, name, categoryIds = [], viewCount = 0, description, price, images = []) {
+    constructor(id = null, name, categoryIds = [], viewCount = 0, description, price, images = [], colors = [], characteristics = [], productSpecs = []) {
         this._id = id;
         this.name = name;
         this.categoryIds = categoryIds;
@@ -7,6 +7,9 @@ export class Product {
         this.price = price;
         this._viewCount = viewCount;
         this._images = images;
+        this._color = colors;
+        this._characteristics = characteristics;
+        this._productSpecs = productSpecs;
     }
 
     //getters
@@ -35,7 +38,19 @@ export class Product {
     }
 
     get images(){
-        return this._images
+        return this._images;
+    }
+    
+    get colors (){
+        return this._colors;
+    }
+
+    get characteristics() {
+        return this._characteristics;
+    }
+
+    get productSpecs() {
+        return this._productSpecs;
     }
 
     //setters com validacao
@@ -73,6 +88,44 @@ export class Product {
             throw new Error("O preço do produto deve ser um valor maior que 0");
         }
         this._price = value;
+    }
+
+    set images(value) {
+        if (!Array.isArray(value)) {
+           throw new Error("O campo 'images' deve ser uma lista de URLs");
+        }
+        const hasInvalidUrl = value.some((url) => typeof url !== "string" || url.trim().length === 0);
+        if (hasInvalidUrl) {
+            throw new Error("Todas as imagens devem ser URLs em formato de texto.");
+        }
+        this._images = value;
+    }
+
+    set colors(value) {
+        if (!Array.isArray(value)) {
+            throw new Error("O campo 'colors' deve ser uma lista de textos");
+        }
+        this._colors = value;
+    }
+
+    set characteristics(value) {
+        if (!Array.isArray(value)) {
+            throw new Error("O campo 'characteristics' deve ser uma lista de textos");
+        }
+        this._characteristics = value;
+    }
+
+    set productSpecs(value) {
+        if (!Array.isArray(value)) {
+            throw new Error("O campo 'productSpecs' deve ser uma lista de especificações");
+        }
+        const hasInvalidSpec = value.some(
+            (spec) => typeof spec !== "object" || spec === null || !spec.label || !spec.value
+        );
+        if (hasInvalidSpec) {
+            throw new Error("Cada item de 'productSpecs' deve conter 'label' e 'value'");
+        }
+        this._productSpecs = value;
     }
 
     incrementViewCount(){
