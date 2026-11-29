@@ -26,6 +26,7 @@ model User {
   salt     String      @db.VarChar(64)
   name     String?     @db.VarChar(255)
   email    String?     @unique @db.VarChar(255)
+  folders  Folder[]
 
   @@map("users")
 }
@@ -47,14 +48,15 @@ model Product {
   name            String
   viewCount       Int    @default(0) @map("view_count")
   description     String @db.Text
-  colors          Json @default("[]")
-  characteristics Json @default("[]")
-  productSpecs    Json @default("[]")
-  images          Json @default("[]")
+  colors          Json   @default("[]")
+  characteristics Json   @default("[]")
+  productSpecs    Json   @default("[]")
+  images          Json   @default("[]")
   price           Float
 
-  categories Category[]
-  productImages   ProductImage[]
+  categories  Category[]
+  images      ProductImage[]
+  folderProds FolderProd[]
 
   @@map("products")
 }
@@ -70,4 +72,31 @@ model ProductImage {
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("product_images")
+}
+
+model Folder {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(50)
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products FolderProd[]
+
+  @@index([userId])
+  @@map("folders")
+}
+
+model FolderProd {
+  id        Int      @id @default(autoincrement())
+  folderId  Int      @map("folder_id")
+  productId Int      @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  folder  Folder  @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([folderId, productId])
+  @@index([productId])
+  @@map("folder_prod")
 }
