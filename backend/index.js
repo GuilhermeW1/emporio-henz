@@ -4,10 +4,11 @@ import "dotenv/config";
 import ex from "express";
 import path from "path";
 import categoryRoutes from "./routes/categoryRoutes.js";
+import folderRoutes from "./routes/folderRoutes.js";
+import productImageRoutes from "./routes/productImagesRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import uploadRoutes from "./routes/upload.js";
 import userRoutes from "./routes/userRoutes.js";
-import productImageRoutes from "./routes/productImagesRoutes.js";
 const prisma = new PrismaClient();
 const app = ex();
 
@@ -27,6 +28,8 @@ app.use("/api/product-images", productImageRoutes);
 
 app.use("/uploads", ex.static(path.resolve(process.cwd(), "uploads")));
 app.use("/api/upload", uploadRoutes);
+
+app.use("/api/folders", folderRoutes);
 
 app.listen(3001, () => {
   console.log(`API ouvindo em http://localhost:3001`);
