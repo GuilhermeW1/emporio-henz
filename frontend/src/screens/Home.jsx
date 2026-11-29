@@ -3,7 +3,6 @@ import { HighlightCard } from "../components/HighlightCard";
 import { RecentViewCard } from "../components/RecentViewCart";
 import { SectionCard } from "../components/SectionCard";
 import { api } from "../services/api";
-import { seed } from "../services/createFolder";
 
 export function Home() {
   const [categories, setCategories] = useState([]);
@@ -19,9 +18,6 @@ export function Home() {
 
     getCategories();
   }, []);
-
-  //popula o localstorage
-  seed();
 
   return (
     <>
