@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useAuth } from "../../context/AuthContext";
 import { Button } from "../components/Button";
 import { RecentViewCard } from "../components/RecentViewCart";
-import { addItem, getFolder } from "../services/createFolder";
+import { addProductToFolder, getUserFolders } from "../services/folder";
 
 const product = {
   id: 1,
@@ -37,6 +39,7 @@ const product = {
 };
 
 export function Product() {
+  const { token } = useAuth();
   const [visibility, setVisibility] = useState(false);
 
   const openModal = () => {
@@ -44,7 +47,13 @@ export function Product() {
   };
 
   const handleSaveProduct = async (folderId) => {
-    await addItem(folderId, product);
+    try {
+      await addProductToFolder(token, folderId, 1);
+      toast.success("Produto adicionado com sucesso");
+    } catch (error) {
+      console.error(error);
+      toast.error("Erro ao adicionar o produto");
+    }
     setVisibility(false);
   };
 
@@ -86,12 +95,19 @@ export function Product() {
               <img src="/product/mini3.png" alt="miniatura 3" />
               <img src="/product/mini4.png" alt="miniatura 4" />
             </div>
-            <div className="rounded-xl overflow-hidden ml-4">
+            <div className="rounded-xl overflow-hidden ml-4 relative">
               <img
                 src="/product/full.png"
                 alt="full"
-                className="min-w-[687px] min-h-[687px]"
+                className="min-w-[687px] min-h-[687px"
               />
+              <button
+                type="button"
+                className=" absolute top-5 right-5 w-11 h-11 bg-white rounded flex justify-center items-center"
+                onClick={openModal}
+              >
+                <img src="/Salvar.svg" alt="salvar" className="w-58 h-8" />
+              </button>
             </div>
           </div>
 
@@ -201,12 +217,13 @@ export function Product() {
 }
 
 function SaveModal({ isOpen, onClose, onClick }) {
+  const { token } = useAuth();
   const [folders, setFolders] = useState([]);
   useEffect(() => {
     let ignore = false;
 
     async function load() {
-      const data = await getFolder();
+      const data = await getUserFolders(token);
       if (!ignore) setFolders(data);
     }
 
@@ -215,7 +232,7 @@ function SaveModal({ isOpen, onClose, onClick }) {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [token]);
 
   if (!isOpen) return;
 

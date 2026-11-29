@@ -28,7 +28,7 @@ ReactDOM.createRoot(root).render(
           <Route path="cadastro" element={<CreateAccount />} />
           <Route path="produto" element={<Product />} />
           <Route path="salvos" element={<Saved />} />
-          <Route path="favoritos" element={<Favorites />} />
+          <Route path="favoritos/:id" element={<Favorites />} />
           {/* Admin stack */}
           <Route path="admin" element={<AdminRoute />}>
             <Route index element={<AdminDashboard />}></Route>
