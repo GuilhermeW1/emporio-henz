@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 export const registerProduct = async (req, res) => {
     try {
-        const {name, description, price, categoryIds, images} = req.body ?? {};
+        const {name, description, price, categoryIds, images, colors, characteristics, productSpecs} = req.body ?? {};
 
         if (!images || !Array.isArray(images) || images.length === 0) {
             return res.status(400).json({ error: "É obrigatório cadastrar pelo menos 1 imagem para o produto." });
@@ -15,11 +15,13 @@ export const registerProduct = async (req, res) => {
             return res.status(400).json({ error: "Um produto cadastrado pode ter no maximo 5 imagens" });
         }
 
-        const normalizedColors = images.map(img => img.color?.trim().toLowerCase());
-        const uniqueColors = new Set(normalizedColors);
+        if (Array.isArray(colors)) {
+            const normalizedColors = colors.map((c) => c?.trim().toLowerCase());
+            const uniqueColors = new Set(normalizedColors);
 
-        if (uniqueColors.size !== normalizedColors.length) {
-            return res.status(400).json({ error: "Não é permitido cadastrar imagens com cores duplicadas" });
+            if (uniqueColors.size !== normalizedColors.length) {
+                return res.status(400).json({ error: "Não é permitido cadastrar cores duplicadas." });
+            }
         }
 
         const productModel = new Product(
@@ -29,8 +31,10 @@ export const registerProduct = async (req, res) => {
             0,
             description,
             Number(price),
-            images || []
-
+            images,
+            colors ?? [],
+            characteristics ?? [],
+            productSpecs ?? []
         );
 
         const foundCategories = await prisma.category.findMany({
@@ -46,19 +50,16 @@ export const registerProduct = async (req, res) => {
                 name: productModel.name,
                 description: productModel.description,
                 price: productModel.price,
+                colors: productModel.colors,
+                characteristics: productModel.characteristics,
+                productSpecs: productModel.productSpecs,
+                images: productModel.images,
                 categories: {
                     connect: productModel.categoryIds.map((id) => ({ id }))
                 },
-                images: productModel.images && productModel.images.length > 0 ? {
-                    create: productModel.images.map((img) => ({
-                        url: typeof img === 'string' ? img : img.url,
-                        color: (typeof img === 'object' && img.color) ? img.color : "Padrão"
-                    }))
-                } : undefined
             },
             include: {
                 categories: { select: { id: true, name: true } },
-                images: { select: { id: true, url: true, color: true } }
             }
         });
 
@@ -96,7 +97,6 @@ export const getAllProducts = async (req, res) => {
             where,
             include: {
                 categories: { select: { id: true, name: true } },
-                images: { select: { id: true, url: true, color: true } }
             }
         });
 
@@ -110,6 +110,10 @@ export const getProductsById = async (req, res) => {
     try {
         const id = Number(req.params.id);
 
+        if (!id || isNaN(id)) {
+            return res.status(400).json({error: "ID de produto inválido"});
+        }
+
         //incrementa o viewcount
         const product = await prisma.product.update({
             where: { id: Number(id) },
@@ -118,7 +122,6 @@ export const getProductsById = async (req, res) => {
             },
             include: {
                 categories: { select: { id: true, name: true } },
-                images: { select: { id: true, url: true, color: true } }
             }
         });
 
@@ -133,35 +136,50 @@ export const getProductsById = async (req, res) => {
 export const updateProduct = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, description, price, categoryIds, images } = req.body ?? {};
+        const { name, description, price, categoryIds, images, colors, characteristics, productSpecs } = req.body ?? {};
+
+        const productId = Number(id);
+
+        if (!productId || isNaN(productId)) {
+            return res.status(400).json({ error: "ID de produto é invalido" });
+        }
+
+        if (images !== undefined && (!Array.isArray(images) || images.length === 0)) {
+            return res.status(400).json({ error: "O produto deve ter pelo menos 1 imagem." });
+        }
 
         if (images && images.length > 5) {
             return res.status(400).json({ error: "Um produto cadastrado pode ter no maximo 5 imagens "});
         }
 
-        const productId = Number(id);
+        if (Array.isArray(colors)) {
+            const normalizedColors = colors.map((c) => c?.trim().toLowerCase());
+            if (new Set(normalizedColors).size !== normalizedColors.length) {
+                return res.status(400).json({ error: "Não é permitido cadastrar cores duplicadas." });
+            }
+        }
 
-        if (!productId || isNaN(productId)) {
-            return res.status(400).json({ error: "ID de produto é invalid" });
+        const existingProduct = await prisma.product.findUnique({
+            where: { id: productId }
+        });
+
+        if (!existingProduct) {
+            return res.status(404).json({ error: "Produto nao encontrado "});
         }
 
         const productModel = new Product (
             productId,
             name,
             categoryIds,
-            0,
+            existingProduct.viewCount,
             description,
             Number(price),
-            images || []
+            images ?? existingProduct.images,
+            colors ?? existingProduct.colors,
+            characteristics ?? existingProduct.characteristics,
+            productSpecs ?? existingProduct.productSpecs
         );
 
-        const existingProduct = await prisma.product.findUnique({
-            where: { id: productModel.id }
-        });
-
-        if (!existingProduct) {
-            return res.status(404).json({ error: "Produto nao encontrado "});
-        }
 
         const foundCategories = await prisma.category.findMany({
             where: { id: { in: productModel.categoryIds } }
@@ -177,20 +195,16 @@ export const updateProduct = async (req, res) => {
                 name: productModel.name,
                 description: productModel.description,
                 price: productModel.price,
+                colors: productModel.colors,
+                characteristics: productModel.characteristics,
+                productSpecs: productModel.productSpecs,
+                images: productModel.images,
                 categories: {
                     set: productModel.categoryIds.map((catId) => ({ id: catId }))
                 },
-                images: productModel.images.length > 0 ? {
-                    deleteMany: {},
-                    create: productModel.images.map((img) => ({
-                        url: img.url,
-                        color: img.color || "Padrao"
-                    }))
-                } : undefined
             },
             include: {
                 categories: { select: { id: true, name: true } },
-                images: { select: {id: true, url: true, color: true } }
             }
         });
 
