@@ -44,19 +44,19 @@ model Category {
 //Tabela Product
 
 model Product {
-  id              Int    @id @default(autoincrement())
+  id              Int     @id @default(autoincrement())
   name            String
-  viewCount       Int    @default(0) @map("view_count")
-  description     String @db.Text
-  colors          Json @default("[]")
-  characteristics Json @default("[]")
-  productSpecs    Json @default("[]")
-  images          Json @default("[]")
-  price           Float
+  viewCount       Int     @default(0) @map("view_count")
+  description     String  @db.Text
+  colors          Json    @default("[]")
+  characteristics Json    @default("[]")
+  productSpecs    Json    @default("[]")
+  images          Json    @default("[]")
+  price           Decimal @db.Decimal(10, 2)
 
-  categories  Category[]
-  images      ProductImage[]
-  folderProds FolderProd[]
+  categories    Category[]
+  folderProds   FolderProd[]
+  productImages ProductImage[]
 
   @@map("products")
 }

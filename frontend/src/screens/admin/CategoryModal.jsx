@@ -38,11 +38,14 @@ export function CategoryModal({ category, onClose, onSaved }) {
         formData.append("images", imageFile);
 
         const uploadResponse = await api("POST", "/upload", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
           body: formData,
         });
+
         finalImageUrl = uploadResponse.imageUrl || uploadResponse.urls[0];
 
-        // Atualiza o texto do mesmo toast para a segunda etapa
         toast.update(toastId, { render: "Salvando categoria..." });
       }
 
