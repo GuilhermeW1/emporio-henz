@@ -17,22 +17,33 @@ export function Login() {
   const login = async (e) => {
     e.preventDefault();
     const { email, password } = formData;
-    const response = await fetch(`${BASE_URL}/api/users/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        email: email,
-        password: password,
-      }),
-    });
-    const data = await response.json();
-    signIn(data.user, data.token);
-    toast.success("Login realizado com sucesso!");
-    navigate("/");
-  };
 
+    try {
+      const response = await fetch(`${BASE_URL}/api/users/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "E-mail ou senha inválidos.");
+      }
+
+      signIn(data.user, data.token);
+      toast.success("Login realizado com sucesso!");
+      navigate("/");
+    } catch (error) {
+      console.error(error);
+      toast.error(error.message || "Erro ao conectar com o servidor.");
+    }
+  };
   const handelChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
