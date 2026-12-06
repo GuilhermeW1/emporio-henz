@@ -3,15 +3,19 @@ import { HighlightCard } from "../components/HighlightCard";
 import { RecentViewCard } from "../components/RecentViewCart";
 import { SectionCard } from "../components/SectionCard";
 import { api } from "../services/api";
-import { seed } from "../services/createFolder";
 
 export function Home() {
   const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
   useEffect(() => {
     async function getCategories() {
       try {
-        const data = await api("GET", "/categories");
-        setCategories(data);
+        const [categoryData, productData] = await Promise.all([
+          api("GET", "/categories"),
+          api("GET", "/products"),
+        ]);
+        setProducts(productData);
+        setCategories(categoryData);
       } catch (error) {
         console.error("Falha ao carregar categorias", error);
       }
@@ -19,9 +23,6 @@ export function Home() {
 
     getCategories();
   }, []);
-
-  //popula o localstorage
-  seed();
 
   return (
     <>
@@ -90,10 +91,15 @@ export function Home() {
         <span className="mb-3 block lg:my-12 font-bold">Destaques</span>
 
         <div className="flex flex-wrap gap-3 justify-center">
-          <HighlightCard />
-          <HighlightCard />
-          <HighlightCard />
-          <HighlightCard />
+          {products.length > 0 ? (
+            products.map((product) => {
+              return <HighlightCard product={product} key={product.id} />;
+            })
+          ) : (
+            <div>
+              <span>Nenhum produto encontrado</span>
+            </div>
+          )}
         </div>
 
         <hr className="border-t border-[#6464644D] my-12" />
