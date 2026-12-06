@@ -6,8 +6,8 @@ const prisma = new PrismaClient();
 
 //cadastro de usuario
 export const registerUser = async (req, res) => {
-  try {
-    const { name, email, password, profile } = req.body ?? {};
+    try {
+        const { name, email, password, profile } = req.body ?? {};
 
         if (!name || !email || !password) {
             return res.status(400).json({ error: "Nome, e-mail e senha são obrigatórios." });
