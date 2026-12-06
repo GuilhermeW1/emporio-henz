@@ -3,7 +3,13 @@ export function Footer() {
     <footer className=" bg-[#123854] w-full">
       <div className="h-[555px] flex-col justify-center pl-3 pr-3 text-sm lg:hidden">
         <div className="pt-8 flex justify-center">
-          <img src="/logo-footer.png" alt="logo" />
+          <img
+            src="/logo-footer.png"
+            alt="logo"
+            loading="lazy"
+            decoding="async"
+            className="max-w-[130px] max-h-[110px]"
+          />
         </div>
 
         <span className="block text-white pt-8 pb-4 font-bold ">
@@ -37,8 +43,20 @@ export function Footer() {
         </span>
 
         <div className="flex gap-2 mt-4">
-          <img src="/whatsapp-icon.svg" alt="whatsapp" />
-          <img src="/instagram-icon.svg" alt="instagram" />
+          <img
+            src="/whatsapp-icon.svg"
+            alt="whatsapp"
+            loading="lazy"
+            decoding="async"
+            className="max-w-5 max-h-5"
+          />
+          <img
+            src="/instagram-icon.svg"
+            alt="instagram"
+            loading="lazy"
+            decoding="async"
+            className="max-w-5 max-h-5"
+          />
         </div>
       </div>
 
@@ -46,7 +64,12 @@ export function Footer() {
       <div className="w-full bg-[#123854] text-white py-10 hidden lg:block">
         <div className="max-w-7xl mx-auto px-6 flex flex-row items-start justify-evenly gap-12">
           <div className="shrink-0 pt-1">
-            <img src="/logo-footer-lg.png" alt="logo" />
+            <img
+              src="/logo-footer-lg.png"
+              loading="lazy"
+              decoding="async"
+              alt="logo"
+            />
           </div>
 
           <div className="flex gap-16 items-start">
@@ -103,11 +126,15 @@ export function Footer() {
               </p>
               <div className="flex gap-3">
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src="/whatsapp-icon.svg"
                   alt="whatsapp"
                   className="w-7 h-7"
                 />
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src="/instagram-icon.svg"
                   alt="instagram"
                   className="w-7 h-7"

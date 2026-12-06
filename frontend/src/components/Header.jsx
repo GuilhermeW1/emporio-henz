@@ -75,14 +75,15 @@ export default function Header() {
     if (!trimmed) return;
     saveRecentSearch(trimmed);
     setIsDesktopDropdownOpen(false);
-    navigate(`/busca?q=${encodeURIComponent(trimmed)}`);
+    setDesktopQuery("");
+    navigate(`/busca?search=${encodeURIComponent(trimmed)}`);
   };
 
   const handleSelectDesktopTerm = (term) => {
-    setDesktopQuery(term);
+    setDesktopQuery("");
     saveRecentSearch(term);
     setIsDesktopDropdownOpen(false);
-    navigate(`/busca?q=${encodeURIComponent(term)}`);
+    navigate(`/busca?search=${encodeURIComponent(term)}`);
   };
 
   const filteredDesktopCategories = desktopQuery.trim()
@@ -111,53 +112,33 @@ export default function Header() {
 
       {/* Menu lateral mobile */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-2/4 max-w-sm shadow-2xl transform transition-transform duration-300 flex flex-col ${
+        className={`fixed inset-y-0 left-0 z-50 w-3/5 max-w-sm shadow-2xl transform transition-transform duration-300 flex flex-col ${
           isMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="w-full min-h-38 flex items-center justify-center bg-[#123854]">
-          <img className="h-12 w-[222px]" src="/hamburger-sm-logo.png" alt="" />
+          <img
+            className="max-h-12 max-w-[222px]"
+            src="/hamburger-sm-logo.png"
+            loading="lazy"
+            decoding="async"
+            alt="logo"
+          />
         </div>
 
-        {/* TODO: Renderizar as categorias */}
         <div className="bg-[#005CA1] h-full pt-10 pl-6 text-white">
           <div className="flex flex-col gap-6">
-            <button
-              onClick={() => console.log("quarto")}
-              className="block font-bold text-sm w-full text-left"
-            >
-              Quarto
-            </button>
-            <button
-              onClick={() => console.log("Sala")}
-              className="block font-bold text-sm w-full text-left"
-            >
-              Sala de Estar
-            </button>
-            <button
-              onClick={() => console.log("jantar")}
-              className="block font-bold text-sm w-full text-left"
-            >
-              Sala de Jantar
-            </button>
-            <button
-              onClick={() => console.log("cozinha")}
-              className="block font-bold text-sm w-full text-left"
-            >
-              Cozinha
-            </button>
-            <button
-              onClick={() => console.log("escritorio")}
-              className="block font-bold text-sm w-full text-left"
-            >
-              Escritorio
-            </button>
-            <button
-              onClick={() => console.log("banheiro")}
-              className="block font-bold text-sm w-full text-left"
-            >
-              Banheiro
-            </button>
+            {categories.map((cat) => {
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => navigate(`/busca?categoryId=${cat.id}`)}
+                  className="block font-bold text-sm w-full text-left"
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
           </div>
 
           <hr className="border-t border-[#fff] max-w-38 opacity-30 mt-6 pb-6" />
@@ -167,7 +148,12 @@ export default function Header() {
               onClick={() => handleNavigate("/salvos")}
               className="font-bold text-sm w-full text-left flex-row flex gap-3"
             >
-              <img src="/Salvar.png" alt="salvos" className="h-5 w-5" />
+              <img
+                src="/Salvar.png"
+                alt="salvos"
+                loading="lazy"
+                className="h-5 w-5"
+              />
               Salvos
             </button>
 
@@ -175,7 +161,12 @@ export default function Header() {
               onClick={() => handleNavigate("/sobre")}
               className="font-bold text-sm w-full text-left flex-row flex gap-3"
             >
-              <img src="/Market.png" alt="sobre" className="h-5 w-5" />
+              <img
+                src="/Market.png"
+                alt="sobre"
+                loading="lazy"
+                className="h-5 w-5"
+              />
               Sobre a Loja
             </button>
 
@@ -183,7 +174,12 @@ export default function Header() {
               onClick={() => handleNavigate("/conta")}
               className="font-bold text-sm w-full text-left flex-row flex gap-3"
             >
-              <img src="/Perfil.png" alt="conta" className="h-5 w-5" />
+              <img
+                src="/Perfil.png"
+                alt="conta"
+                loading="lazy"
+                className="h-5 w-5"
+              />
               Minha Conta
             </button>
 
@@ -191,7 +187,12 @@ export default function Header() {
               onClick={() => console.log("Sair")}
               className="font-bold text-sm w-full text-left flex-row flex gap-3"
             >
-              <img src="/Sair.png" alt="sair" className="h-5 w-5" />
+              <img
+                src="/Sair.png"
+                alt="sair"
+                loading="lazy"
+                className="h-5 w-5"
+              />
               Sair
             </button>
           </div>
@@ -250,7 +251,11 @@ export default function Header() {
                 aria-label="Buscar"
                 className="pr-4 cursor-pointer"
               >
-                <img src="/Busca.svg" alt="Busca" className="text-[#1D1D24]" />
+                <img
+                  src="/Busca.svg"
+                  alt="Busca"
+                  className="text-[#1D1D24] max-w-5 max-h-5"
+                />
               </button>
             </form>
 
@@ -389,7 +394,7 @@ export default function Header() {
 
         {/* Faixa azul inferior */}
         <div className="bg-[#007CD8] h-[34px] mt-[12px] flex w-full justify-center items-center gap-1">
-          <img src="/Vector.svg" alt="cart" />
+          <img src="/Vector.svg" alt="cart" className="max-w-5 max-h-5" />
           <span className="text-white block text-sm">
             Entrega e montagem em todo Vale do Taquari
           </span>

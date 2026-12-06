@@ -81,13 +81,13 @@ export function SearchOverlay({ isOpen, onClose }) {
     if (!query.trim()) return;
     saveRecentSearch(query);
     onClose();
-    navigate(`/busca?q=${encodeURIComponent(query.trim())}`);
+    navigate(`/busca?search=${encodeURIComponent(query.trim())}`);
   };
 
   const handleSelectTerm = (term) => {
     saveRecentSearch(term);
     onClose();
-    navigate(`/busca?q=${encodeURIComponent(term)}`);
+    navigate(`/busca?search=${encodeURIComponent(term)}`);
   };
 
   const handleSelectProduct = (product) => {

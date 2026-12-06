@@ -2,7 +2,13 @@ export function RecentViewCard() {
   return (
     <div className="h-[374px] w-70 bg-[#F2F8FD] rounded-xl shadow-2xl shadow-gray-300">
       <div className="h-70 w-70">
-        <img src="/roupeiro.png" alt="teste" />
+        <img
+          src="/roupeiro.png"
+          alt="teste"
+          loading="lazy"
+          decoding="async"
+          className="w-[291px] h-[291px]"
+        />
       </div>
 
       <div className="bg-white h-[95px] flex flex-col justify-center pl-8 items-start rounded-b-2xl">
