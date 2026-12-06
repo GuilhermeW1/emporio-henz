@@ -30,20 +30,22 @@ export const registerUser = async (req, res) => {
                     isRequesterAdmin = true;
                 }
             } catch (error) {
-
+                return res.status(403).json({
+                    error: "Token invalido ou expirado"
+                });
             }
         }
 
-        let assignedProfile;
-
-        if (isRequesterAdmin) {
-            assignedProfile = profile || ProfileType.CLIENT;
-        } else {
-            assignedProfile = ProfileType.CLIENT;
+        if (profile === ProfileType.ADMIN && !isRequesterAdmin) {
+            return res.status(403).json({
+                error: "Apenas administradores autenticados podem cadastrar usuários com perfil ADMIN."
+            });
         }
 
+        const assignedProfile = isRequesterAdmin && profile ? profile : ProfileType.CLIENT;
+
         //instancia a classe User
-        const userModel = new User(null, name, email, profile || ProfileType.CLIENT, password);
+        const userModel = new User(null, name, email, assignedProfile, password);
 
         //separa o salt e o hash gerados para salvar nas colunas do Prisma
         const [salt, hash] = userModel.password.split(":");
