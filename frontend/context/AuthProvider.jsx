@@ -3,24 +3,27 @@ import { AuthContext } from "./AuthContext";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [loading, setIsLoading] = useState(true);
-
-  const setUserSavedData = async (storedUser) => {
-    setUser(JSON.parse(storedUser));
-  };
 
   const setIsLoadingDone = async () => {
     setIsLoading(false);
   };
 
-  // TODO: usar cookies
   useEffect(() => {
     async function loadData() {
       const storedUser = localStorage.getItem("user");
       const storedToken = localStorage.getItem("token");
 
       if (storedUser && storedToken) {
-        await setUserSavedData(storedUser);
+        try {
+          setUser(JSON.parse(storedUser));
+          setToken(JSON.parse(storedToken));
+        } catch (error) {
+          console.error("Erro ao ler sessao salva:", error);
+          localStorage.removeItem("user");
+          localStorage.removeItem("token");
+        }
       }
 
       await setIsLoadingDone();
@@ -43,10 +46,17 @@ export function AuthProvider({ children }) {
 
   const isAdmin = user?.profile === "ADMIN";
   const isAuthenticated = !!user;
-
   return (
     <AuthContext.Provider
-      value={{ user, isAdmin, isAuthenticated, signIn, signOut, loading }}
+      value={{
+        user,
+        token,
+        isAdmin,
+        isAuthenticated,
+        signIn,
+        signOut,
+        loading,
+      }}
     >
       {children}
     </AuthContext.Provider>

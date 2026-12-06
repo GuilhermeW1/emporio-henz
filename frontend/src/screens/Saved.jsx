@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { Button } from "../components/Button";
-import { createFolder, getFolder } from "../services/createFolder";
+import { createFolder, getUserFolders } from "../services/folder";
 
 export function Saved() {
+  const { user, token } = useAuth();
+
   const [visibility, setVisibility] = useState(false);
   const navigation = useNavigate();
   const [folders, setFolders] = useState([]);
 
   useEffect(() => {
+    if (!token || !user) return;
     let ignore = false;
 
     async function load() {
-      const data = await getFolder();
+      const data = await getUserFolders(token);
       if (!ignore) setFolders(data);
     }
 
@@ -21,14 +25,21 @@ export function Saved() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [token, user]);
 
-  const handleCreateFolder = useCallback(async (name) => {
-    await createFolder(name);
-    const data = await getFolder();
-    setFolders([...data]);
-    setVisibility(false);
-  }, []);
+  const load = useCallback(async () => {
+    const data = await getUserFolders(token);
+    setFolders(data);
+  }, [token]);
+
+  const handleCreateFolder = useCallback(
+    async (name) => {
+      await createFolder(token, name);
+      load();
+      setVisibility(false);
+    },
+    [token, load],
+  );
 
   return (
     <div className="pr-4 pl-4 lg:max-w-300  lg:flex lg:flex-col lg:w-full lg:mx-auto ">
@@ -46,37 +57,45 @@ export function Saved() {
         </span>
       </div>
       <div className="flex gap-3 flex-wrap">
-        {folders.map((item) => {
-          console.log(item);
-          return (
-            <Link
-              to="/favoritos"
-              key={item.name}
-              className="flex gap-5 relative w-full h-35 border rounded-2xl border-gray-200 mb-4 lg:max-w-[380px]"
-            >
-              <img
-                src="treDots.svg"
-                alt="..."
-                className="absolute top-5 right-2"
-              />
-              <img src="favoriteImg.png" alt="img" />
-              <div className="flex-col">
-                <span className="block font-bold text-lg pt-5">
-                  {item.name}
-                </span>
-                {item.name === "Favoritos" ? (
-                  <span className="block pt-1">Pasta padrao</span>
-                ) : (
-                  <></>
-                )}
+        {!user && (
+          <div>
+            <span>Logue para criar e gerenciar seus favoritos</span>
+          </div>
+        )}
 
-                <span className="block pt-8 text-[#005CA1]">
-                  {item.itens.length ? item.itens.length : "0"} itens
-                </span>
-              </div>
-            </Link>
-          );
-        })}
+        {folders &&
+          folders.map((item) => {
+            console.log(item);
+            return (
+              <Link
+                to={`/favoritos/${item.id}`}
+                key={item.id}
+                state={item}
+                className="flex gap-5 relative w-full h-35 border rounded-2xl border-gray-200 mb-4 lg:max-w-[380px]"
+              >
+                <img
+                  src="treDots.svg"
+                  alt="..."
+                  className="absolute top-5 right-2"
+                />
+                <img src="favoriteImg.png" alt="img" />
+                <div className="flex-col">
+                  <span className="block font-bold text-lg pt-5">
+                    {item.name}
+                  </span>
+                  {item.name === "Favoritos" ? (
+                    <span className="block pt-1">Pasta padrao</span>
+                  ) : (
+                    <></>
+                  )}
+
+                  <span className="block pt-8 text-[#005CA1]">
+                    {item.products.length ? item.products.length : "0"} itens
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
       </div>
 
       <Button
