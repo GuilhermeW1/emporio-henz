@@ -3,6 +3,7 @@ import cors from "cors";
 import "dotenv/config";
 import ex from "express";
 import path from "path";
+import cookieParser from "cookie-parser";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import folderRoutes from "./routes/folderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -15,6 +16,11 @@ const app = ex();
 //middlewares
 app.use(cors({ origin: process.env.ORIGEM_DO_FRONTEND ?? "*" }));
 app.use(ex.json());
+app.use(cors({
+  origin: "http://localhost:3001",
+  credentials: true,
+}));
+app.use(cookieParser());
 
 //rota de verificacao do server
 app.get("/health", (req, res) => {
