@@ -13,7 +13,11 @@ const prisma = new PrismaClient();
 const app = ex();
 
 //middlewares
-app.use(cors({ origin: process.env.ORIGEM_DO_FRONTEND ?? "*" }));
+const allowedOrigins = [
+  "http://localhost:4173",
+  process.env.ORIGEM_DO_FRONTEND,
+];
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(ex.json());
 
 //rota de verificacao do server

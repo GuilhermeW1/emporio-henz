@@ -15,7 +15,9 @@ export function HighlightCard({ product }) {
         <img
           src={images[0] ?? ""}
           alt={name}
-          className="object-cover w-full h-full"
+          loading="lazy"
+          decoding="async"
+          className="object-cover w-full h-full lg:w-[291px] lg:h-[291px]  h-[184px] w-[184px]"
         />
       </div>
 
@@ -30,3 +32,15 @@ export function HighlightCard({ product }) {
     </Link>
   );
 }
+
+// {Array.isArray(prod.colors) && prod.colors.length > 0 && (
+//                       <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/35 px-1.5 py-1 backdrop-blur-xs">
+//                         {prod.colors.slice(0, 4).map((hex, idx) => (
+//                           <span
+//                             key={idx}
+//                             style={{ backgroundColor: hex }}
+//                             className="h-3.5 w-3.5 rounded-full border border-white"
+//                           />
+//                         ))}
+//                       </div>
+//                     )}

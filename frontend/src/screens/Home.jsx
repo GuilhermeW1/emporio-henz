@@ -38,6 +38,7 @@ export function Home() {
               <img
                 src="/hero-card.svg"
                 alt="hero-card"
+                fetchPriority="high"
                 className="w-[294px] h-[73px]"
               />
             </div>
@@ -48,11 +49,13 @@ export function Home() {
             <img
               src="/background-blue.png"
               alt="fundo"
+              fetchPriority="high"
               className="absolute bottom-8 right-0 z-0"
             />
             <img
               src="/chair.png"
               alt="cadeira"
+              fetchPriority="high"
               className="absolute right-0.5 -bottom-7"
             />
           </div>
@@ -62,11 +65,13 @@ export function Home() {
             <img
               src="/hero-background-lg.png"
               alt="fundo"
+              fetchPriority="high"
               className="absolute bottom-0 right-0 z-0 object-contain"
             />
             <img
               src="/hero-img-lg.png"
               alt="cadeira desktop"
+              fetchPriority="high"
               className="absolute right-26 -bottom-4"
             />
           </div>
