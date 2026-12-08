@@ -1,7 +1,9 @@
+import { Link } from "react-router";
+
 export function Footer() {
   return (
-    <footer className=" bg-[#123854] w-full">
-      <div className="h-[555px] flex-col justify-center pl-3 pr-3 text-sm lg:hidden">
+    <footer className=" bg-[rgb(18,56,84)] w-full">
+      <div className="h-[500px] flex-col justify-center pl-3 pr-3 text-sm lg:hidden">
         <div className="pt-8 flex justify-center">
           <img
             src="/logo-footer.png"
@@ -17,16 +19,28 @@ export function Footer() {
         </span>
 
         <div className="text-white flex justify-between">
-          <div className="">
-            <span className="block">Quarto</span>
-            <span className="block">Sala de estar</span>
-            <span className="blok">Sala de jantar</span>
+          <div className="flex flex-col gap-1">
+            <Link to="/busca" className="block">
+              Quarto
+            </Link>
+            <Link to="/busca" className="block">
+              Sala de estar
+            </Link>
+            <Link to="/busca" className="blok">
+              Sala de jantar
+            </Link>
           </div>
 
-          <div className="">
-            <span className="block">Cozinha</span>
-            <span className="block">Escritorio</span>
-            <span className="block">Banheiro</span>
+          <div className="gap-1 flex flex-col">
+            <Link to="/busca" className="block">
+              Cozinha
+            </Link>
+            <Link to="/busca" className="block">
+              Escritorio
+            </Link>
+            <Link to="/busca" className="block">
+              Banheiro
+            </Link>
           </div>
 
           <div></div>
@@ -36,7 +50,9 @@ export function Footer() {
           Empório Henz
         </span>
 
-        <span className="text-white block mt-6 text-sm">Sobre a loja</span>
+        <Link to="/sobre" className="text-white block mt-6 text-sm">
+          Sobre a loja
+        </Link>
 
         <span className="text-white block mt-4 text-sm">
           Rua General Neto, 317 - Centro, Cruzeiro do Sul - RS, 95930-000
@@ -48,14 +64,14 @@ export function Footer() {
             alt="whatsapp"
             loading="lazy"
             decoding="async"
-            className="max-w-5 max-h-5"
+            className="max-w-6 max-h-6"
           />
           <img
             src="/instagram-icon.svg"
             alt="instagram"
             loading="lazy"
             decoding="async"
-            className="max-w-5 max-h-5"
+            className="max-w-6 max-h-6"
           />
         </div>
       </div>
@@ -79,36 +95,36 @@ export function Footer() {
               <div className="flex gap-8 text-sm">
                 <ul className="space-y-3">
                   <li>
-                    <a href="#" className="hover:underline">
+                    <Link to="/busca" className="hover:underline">
                       Quarto
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#" className="hover:underline">
+                    <Link to="/busca" className="hover:underline">
                       Sala de estar
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#" className="hover:underline">
+                    <Link to="/busca" className="hover:underline">
                       Sala de jantar
-                    </a>
+                    </Link>
                   </li>
                 </ul>
                 <ul className="space-y-3">
                   <li>
-                    <a href="#" className="hover:underline">
+                    <Link to="/busca" className="hover:underline">
                       Cozinha
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#" className="hover:underline">
+                    <Link to="/busca" className="hover:underline">
                       Escritório
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#" className="hover:underline">
+                    <Link to="/busca" className="hover:underline">
                       Banheiro
-                    </a>
+                    </Link>
                   </li>
                 </ul>
               </div>
@@ -116,9 +132,9 @@ export function Footer() {
 
             <div className="text-sm max-w-xs">
               <h3 className="font-bold text-base mb-4">Empório Henz</h3>
-              <a href="#" className="block mb-3 hover:underline">
+              <Link to="/sobre" className="block mb-3 hover:underline">
                 Sobre a loja
-              </a>
+              </Link>
               <p className="text-gray-200 leading-relaxed mb-4">
                 Rua General Neto, 317 - Centro,
                 <br />

@@ -364,7 +364,7 @@ export default function Header() {
               to="/salvos"
               className="lg:h-[46px] lg:flex lg:flex-col lg:items-center"
             >
-              <img src="/Salvar.png" alt="salvar" className="h-6.5 w-6.5" />
+              <img src="/Salvar.png" alt="salvar" className="h-6 w-6" />
               <span className="text-white text-sm hidden lg:block">Salvos</span>
             </Link>
 
@@ -372,7 +372,7 @@ export default function Header() {
               to="/conta"
               className="lg:h-[46px] lg:flex lg:flex-col lg:items-center"
             >
-              <img src="/Perfil.png" alt="perfil" className="h-6.5 w-6.5" />
+              <img src="/Perfil.png" alt="perfil" className="h-6 w-6" />
               <span className="text-white text-sm hidden lg:block">
                 Minha conta
               </span>

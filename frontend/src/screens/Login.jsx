@@ -87,11 +87,6 @@ export function Login() {
 
         <span className="font-bold mt-10 block">ou acesse com</span>
 
-        <button className="border rounded h-11 border-[#939393] min-w-68 flex mt-3 items-center justify-center gap-1 font-bold w-full">
-          <img src="/aboutUs/Google.svg" alt="google" />
-          Google
-        </button>
-
         <div className="gap-1 flex mt-3">
           <span className="opacity-50">Nao tem cadastro?</span>
           <Link to="/cadastro" className="font-bold">
