@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router";
+import { ColorSnippet } from "./ColorSnippet";
 
 export function RecentViewCard({ product }) {
   const navigate = useNavigate();
@@ -27,18 +28,7 @@ export function RecentViewCard({ product }) {
           className="h-full w-full object-cover"
         />
 
-        {/* Bolinhas de cores no canto inferior direito
-        {colors.length > 0 && (
-          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-black/40 px-2 py-1 backdrop-blur-xs">
-            {colors.slice(0, 4).map((hex, idx) => (
-              <span
-                key={idx}
-                style={{ backgroundColor: hex }}
-                className="h-4 w-4 rounded-full border border-white"
-              />
-            ))}
-          </div>
-        )} */}
+        <ColorSnippet colors={product.colors} />
       </div>
 
       <div className="bg-white h-[95px] flex flex-col justify-center pl-8 pr-4 items-start rounded-b-2xl">
