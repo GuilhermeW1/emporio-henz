@@ -313,7 +313,7 @@ function generateTokens(user) {
     profile: user.profile,
   };
 
-  const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "10s" });
+  const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "15m" });
   const refreshToken = jwt.sign({ id: user.id }, REFRESH_SECRET, {
     expiresIn: "15d",
   });
