@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import "dotenv/config";
 import ex from "express";

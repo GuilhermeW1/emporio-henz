@@ -133,10 +133,12 @@ export const getAllProducts = async (req, res) => {
     }
 
     if (minPrice || maxPrice) {
-      priceFilter = {};
+      const priceFilter = {};
       if (minPrice) priceFilter.gte = Number(minPrice);
       if (maxPrice) priceFilter.lte = Number(maxPrice);
-      conditions.push(priceFilter);
+      conditions.push({
+        price: priceFilter,
+      });
     }
 
     let orderBy = { id: "desc" };

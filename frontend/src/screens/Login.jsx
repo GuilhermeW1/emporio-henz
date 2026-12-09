@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
 import { Input } from "../components/Input";
 import { PasswordInput } from "../components/PasswordInput";
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+import { api } from "../services/api";
 
 export function Login() {
   const { signIn } = useAuth();
@@ -19,22 +19,9 @@ export function Login() {
     const { email, password } = formData;
 
     try {
-      const response = await fetch(`${BASE_URL}/api/users/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+      const data = await api("POST", "/users/login", {
+        body: { email, password },
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "E-mail ou senha inválidos.");
-      }
 
       signIn(data.user, data.token);
       toast.success("Login realizado com sucesso!");
@@ -86,11 +73,6 @@ export function Login() {
         </button>
 
         <span className="font-bold mt-10 block">ou acesse com</span>
-
-        <button className="border rounded h-11 border-[#939393] min-w-68 flex mt-3 items-center justify-center gap-1 font-bold w-full">
-          <img src="/aboutUs/Google.svg" alt="google" />
-          Google
-        </button>
 
         <div className="gap-1 flex mt-3">
           <span className="opacity-50">Nao tem cadastro?</span>

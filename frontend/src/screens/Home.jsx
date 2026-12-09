@@ -29,7 +29,7 @@ export function Home() {
       <div className="h-94 lg:h-100 bg-[#007CD840] flex relative overflow-hidden ">
         <div className="w-full max-w-7xl mx-auto px-6 h-full flex lg:items-center items-start justify-between relative overflow-hidden">
           <div className="z-20 py-6 lg:pl-19 sm:p-0">
-            <h1 className="text-[26px]/6.5">
+            <h1 className="text-[26px]/6.5 text-[#123854]">
               Móveis para <br /> <span className="font-bold">transformar</span>{" "}
               <br />o seu lar
             </h1>
@@ -109,12 +109,18 @@ export function Home() {
 
         <hr className="border-t border-[#6464644D] my-12" />
 
-        <span className="mb-3 block font-medium">Vistos recentemente</span>
+        <section className="mx-auto w-full max-w-[1200px] py-6">
+          <h2 className="mb-4 px-4 text-base font-bold text-[#1D1D24] lg:px-0 lg:text-xl">
+            Vistos recentemente
+          </h2>
 
-        <div className="flex gap-3 mb-14">
-          <RecentViewCard />
-          <RecentViewCard />
-        </div>
+          {/* Mobile: carrossel horizontal com snap | Desktop: linha fixa sem scroll (máx. 4 cards) */}
+          <div className="flex gap-4 overflow-x-auto px-4 pb-4 snap-x snap-mandatory scroll-pl-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden  lg:overflow-visible lg:px-0 lg:[&>*:nth-child(n+5)]:hidden">
+            {products.map((prod) => (
+              <RecentViewCard key={prod.id} product={prod} />
+            ))}
+          </div>
+        </section>
       </div>
     </>
   );
