@@ -23,8 +23,41 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ error: "E-mail já cadastrado." });
     }
 
-    let isRequesterAdmin = false;
-    const authHeader = req.headers.authorization;
+        let isRequesterAdmin = false;
+        const authHeader = req.headers.authorization;
+        const token = 
+          req.cookies?.token ||
+          (authHeader && authHeader.startsWith("Bearer ")
+          ? authHeader.split(" ")[1]
+          : null);
+
+        if (token) {
+          try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            if (decoded.profile === ProfileType.ADMIN) {
+              isRequesterAdmin = true;              
+            }
+          } catch (error) {
+            return res.status(403).json({
+              error: "Token invalidado ou expirado",
+            });
+          }
+        }
+
+        if (authHeader && authHeader.startsWith("Bearer ")) {
+            try {
+                const token = authHeader.split(" ")[1];
+                const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+                if (decoded.profile === ProfileType.ADMIN) {
+                    isRequesterAdmin = true;
+                }
+            } catch (error) {
+                return res.status(403).json({
+                    error: "Token invalido ou expirado"
+                });
+            }
+        }
 
     if (authHeader && authHeader.startsWith("Bearer ")) {
       try {
@@ -126,6 +159,14 @@ export const loginUser = async (req, res) => {
     //   process.env.JWT_SECRET,
     //   { expiresIn: "8h" },
     // );
+
+    //salva token em cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax", 
+      maxAge: 8*60*60*1000,
+    });
 
     return res.status(200).json({
       message: "Login realizado com sucesso",
