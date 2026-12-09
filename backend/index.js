@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import "dotenv/config";
 import ex from "express";
@@ -19,6 +20,7 @@ const allowedOrigins = [
 ];
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(ex.json());
+app.use(cookieParser());
 
 //rota de verificacao do server
 app.get("/health", (req, res) => {
