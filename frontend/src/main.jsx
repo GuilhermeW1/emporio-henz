@@ -18,8 +18,8 @@ import { SearchResults } from "./screens/SearchResults.jsx";
 const root = document.getElementById("root");
 
 ReactDOM.createRoot(root).render(
-  <AuthProvider>
-    <BrowserRouter>
+  <BrowserRouter>
+    <AuthProvider>
       <Routes>
         <Route path="/" element={<App />}>
           <Route index element={<Home />} />
@@ -37,16 +37,16 @@ ReactDOM.createRoot(root).render(
           </Route>
         </Route>
       </Routes>
-    </BrowserRouter>
-
-    <ToastContainer
-      position="bottom-right"
-      autoClose={3000}
-      hideProgressBar={false}
-      newestOnTop
-      closeOnClick
-      pauseOnHover
-      theme="colored"
-    />
-  </AuthProvider>,
+      <ToastContainer
+        position="bottom-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        theme="colored"
+      />
+    </AuthProvider>
+    ,
+  </BrowserRouter>,
 );

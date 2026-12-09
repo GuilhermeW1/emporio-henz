@@ -64,6 +64,8 @@
 // }
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { toast } from "react-toastify";
 import { api } from "../src/services/api";
 import { AuthContext } from "./AuthContext";
 
@@ -71,6 +73,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setIsLoading] = useState(true);
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const signOut = useCallback(async () => {
     try {
@@ -123,6 +128,18 @@ export function AuthProvider({ children }) {
       localStorage.removeItem("token");
       setUser(null);
       setToken(null);
+
+      toast.info("Sua sessão expirou por inatividade. Faça login novamente.", {
+        toastId: "session-expired",
+        autoClose: 5000,
+      });
+
+      if (location.pathname !== "/login") {
+        navigate("/login", {
+          state: { from: location.pathname },
+          replace: true,
+        });
+      }
     }
 
     window.addEventListener("auth:token-refreshed", handleTokenRefreshed);
@@ -132,7 +149,7 @@ export function AuthProvider({ children }) {
       window.removeEventListener("auth:token-refreshed", handleTokenRefreshed);
       window.removeEventListener("auth:session-expired", handleSessionExpired);
     };
-  }, []);
+  }, [navigate, location.pathname]);
 
   function signIn(userData, newToken) {
     localStorage.setItem("user", JSON.stringify(userData));

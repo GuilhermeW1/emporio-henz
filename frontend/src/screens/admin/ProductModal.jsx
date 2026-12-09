@@ -4,7 +4,7 @@ import { COLOR_KEYWORDS } from "../../../constants/colors.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import { api } from "../../services/api";
 
-// Normaliza cores já salvas (seja hex "#4A3023" ou texto antigo "Itaúba") para o hex padrão
+// Normaliza cores já salvas (seja texto "Itaúba", "marrom" ou hex "#4A3023") para o nome padrão (keywords[0])
 function normalizeInitialColors(rawColors = []) {
   if (!Array.isArray(rawColors)) return [];
 
@@ -13,13 +13,15 @@ function normalizeInitialColors(rawColors = []) {
       const clean = String(item || "").trim();
       if (!clean) return null;
 
-      // Se já for um hex válido da paleta
-      const byHex = COLOR_KEYWORDS.find(
-        (c) => c.hex.toLowerCase() === clean.toLowerCase(),
-      );
-      if (byHex) return byHex.hex;
+      // Se vier um hex antigo, converte para o nome principal da paleta
+      if (clean.startsWith("#")) {
+        const byHex = COLOR_KEYWORDS.find(
+          (c) => c.hex.toLowerCase() === clean.toLowerCase(),
+        );
+        return byHex ? byHex.keywords[0] : null;
+      }
 
-      // Se for texto antigo (ex: "Preto Fosco"), converte via keywords
+      // Se vier texto (ex: "Itaúba" ou "marrom"), normaliza para o nome principal (keywords[0])
       const noAccents = clean
         .toLowerCase()
         .normalize("NFD")
@@ -28,7 +30,7 @@ function normalizeInitialColors(rawColors = []) {
       const byKeyword = COLOR_KEYWORDS.find((c) =>
         c.keywords.some((kw) => noAccents.includes(kw)),
       );
-      return byKeyword ? byKeyword.hex : clean;
+      return byKeyword ? byKeyword.keywords[0] : clean.toLowerCase();
     })
     .filter(Boolean);
 
@@ -53,7 +55,7 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
   const [existingImages, setExistingImages] = useState(product?.images || []);
   const [newFiles, setNewFiles] = useState([]);
 
-  // Cores selecionadas (array de hexadecimais, ex: ["#4A3023", "#F5F5F5"])
+  // Cores selecionadas (array de strings com o nome da cor, ex: ["marrom", "branco"])
   const [colors, setColors] = useState(() =>
     normalizeInitialColors(product?.colors),
   );
@@ -81,10 +83,12 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
     );
   }
 
-  // Toggle de cor pela bolinha (adiciona ou remove o hex)
-  function toggleColor(hex) {
+  // Toggle de cor pela bolinha (adiciona ou remove o nome da cor)
+  function toggleColor(colorName) {
     setColors((prev) =>
-      prev.includes(hex) ? prev.filter((c) => c !== hex) : [...prev, hex],
+      prev.includes(colorName)
+        ? prev.filter((c) => c !== colorName)
+        : [...prev, colorName],
     );
   }
 
@@ -191,7 +195,7 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
         price: Number(price),
         categoryIds: selectedCategoryIds,
         images: finalImages,
-        colors,
+        colors, // Agora envia ex: ["marrom", "branco"]
         characteristics,
         productSpecs,
       };
@@ -366,7 +370,7 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
             )}
           </div>
 
-          {/* Cores disponíveis (Bolinhas selecionáveis) */}
+          {/* Cores disponíveis (Bolinhas selecionáveis que salvam o nome da cor) */}
           <div>
             <div className="mb-2 flex items-center justify-between">
               <label className="block text-sm font-medium text-zinc-700">
@@ -386,17 +390,18 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
 
             <div className="flex flex-wrap gap-3">
               {COLOR_KEYWORDS.map((colorItem) => {
-                const isSelected = colors.includes(colorItem.hex);
+                const colorName = colorItem.keywords[0];
+                const isSelected = colors.includes(colorName);
                 const isLight =
                   colorItem.hex === "#F5F5F5" || colorItem.hex === "#D9C7B2";
 
                 return (
                   <button
-                    key={colorItem.hex}
+                    key={colorName}
                     type="button"
-                    onClick={() => toggleColor(colorItem.hex)}
-                    title={colorItem.label || colorItem.keywords[0]}
-                    aria-label={colorItem.label || colorItem.keywords[0]}
+                    onClick={() => toggleColor(colorName)}
+                    title={colorItem.label || colorName}
+                    aria-label={colorItem.label || colorName}
                     aria-pressed={isSelected}
                     style={{ backgroundColor: colorItem.hex }}
                     className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer ${
@@ -418,6 +423,20 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
                 );
               })}
             </div>
+
+            {/* Exibe os nomes das cores selecionadas abaixo das bolinhas para confirmação visual */}
+            {colors.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {colors.map((colorName) => (
+                  <span
+                    key={colorName}
+                    className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs capitalize text-zinc-700"
+                  >
+                    {colorName}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Características */}
