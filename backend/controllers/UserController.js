@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 //cadastro de usuario
 export const registerUser = async (req, res) => {
     try {
-        const { name, email, password, profile } = req.body ?? {};
+        const { name, email, password, profile, phone } = req.body ?? {};
 
         if (!name || !email || !password) {
             return res.status(400).json({ error: "Nome, e-mail e senha são obrigatórios." });
@@ -39,21 +39,6 @@ export const registerUser = async (req, res) => {
           }
         }
 
-        if (authHeader && authHeader.startsWith("Bearer ")) {
-            try {
-                const token = authHeader.split(" ")[1];
-                const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-                if (decoded.profile === ProfileType.ADMIN) {
-                    isRequesterAdmin = true;
-                }
-            } catch (error) {
-                return res.status(403).json({
-                    error: "Token invalido ou expirado"
-                });
-            }
-        }
-
         if (profile === ProfileType.ADMIN && !isRequesterAdmin) {
             return res.status(403).json({
                 error: "Apenas administradores autenticados podem cadastrar usuários com perfil ADMIN."
@@ -63,7 +48,7 @@ export const registerUser = async (req, res) => {
         const assignedProfile = isRequesterAdmin && profile ? profile : ProfileType.CLIENT;
 
         //instancia a classe User
-        const userModel = new User(null, name, email, assignedProfile, password);
+        const userModel = new User(null, name, email, assignedProfile, password, phone);
 
         //separa o salt e o hash gerados para salvar nas colunas do Prisma
         const [salt, hash] = userModel.password.split(":");
@@ -72,6 +57,7 @@ export const registerUser = async (req, res) => {
             data: {
                 name: userModel.name,
                 email: userModel.email,
+                phone: userModel.phone,
                 password: hash,
                 salt: salt,
                 profile: userModel.profile,
@@ -81,7 +67,7 @@ export const registerUser = async (req, res) => {
                     },
                 },
             },
-            select: { id: true, name: true, email: true, profile: true }
+            select: { id: true, name: true, email: true, phone: true, profile: true }
         });
 
         return res.status(201).json({
