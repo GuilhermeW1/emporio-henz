@@ -58,7 +58,7 @@ export function Saved() {
       </div>
       <div className="flex gap-3 flex-wrap">
         {!user && (
-          <div>
+          <div className="mb-4">
             <span>Logue para criar e gerenciar seus favoritos</span>
           </div>
         )}
@@ -98,12 +98,20 @@ export function Saved() {
           })}
       </div>
 
-      <Button
-        imgPath="plus.svg"
-        text="Criar pasta"
-        className={"mb-12"}
-        onClick={() => setVisibility(true)}
-      ></Button>
+      {!user ? (
+        <Button
+          text="Login"
+          className={"mb-12"}
+          onClick={() => navigation("/login")}
+        ></Button>
+      ) : (
+        <Button
+          imgPath="plus.svg"
+          text="Criar pasta"
+          className={"mb-12"}
+          onClick={() => setVisibility(true)}
+        ></Button>
+      )}
 
       <CreateFolderModal
         isOpen={visibility}

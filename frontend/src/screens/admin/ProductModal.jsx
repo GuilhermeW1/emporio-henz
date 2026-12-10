@@ -1,7 +1,41 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
+import { COLOR_KEYWORDS } from "../../../constants/colors.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import { api } from "../../services/api";
+
+// Normaliza cores já salvas (seja texto "Itaúba", "marrom" ou hex "#4A3023") para o nome padrão (keywords[0])
+function normalizeInitialColors(rawColors = []) {
+  if (!Array.isArray(rawColors)) return [];
+
+  const normalized = rawColors
+    .map((item) => {
+      const clean = String(item || "").trim();
+      if (!clean) return null;
+
+      // Se vier um hex antigo, converte para o nome principal da paleta
+      if (clean.startsWith("#")) {
+        const byHex = COLOR_KEYWORDS.find(
+          (c) => c.hex.toLowerCase() === clean.toLowerCase(),
+        );
+        return byHex ? byHex.keywords[0] : null;
+      }
+
+      // Se vier texto (ex: "Itaúba" ou "marrom"), normaliza para o nome principal (keywords[0])
+      const noAccents = clean
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      const byKeyword = COLOR_KEYWORDS.find((c) =>
+        c.keywords.some((kw) => noAccents.includes(kw)),
+      );
+      return byKeyword ? byKeyword.keywords[0] : clean.toLowerCase();
+    })
+    .filter(Boolean);
+
+  return Array.from(new Set(normalized));
+}
 
 export function ProductModal({ product, categories, onClose, onSaved }) {
   const isEditing = !!product;
@@ -19,11 +53,12 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
 
   // Imagens já existentes (URLs) + novos arquivos selecionados
   const [existingImages, setExistingImages] = useState(product?.images || []);
-  const [newFiles, setNewFiles] = useState([]); // [{ file, preview }]
+  const [newFiles, setNewFiles] = useState([]);
 
-  // Arrays opcionais (cores, características, especificações)
-  const [colors, setColors] = useState(product?.colors || []);
-  const [colorInput, setColorInput] = useState("");
+  // Cores selecionadas (array de strings com o nome da cor, ex: ["marrom", "branco"])
+  const [colors, setColors] = useState(() =>
+    normalizeInitialColors(product?.colors),
+  );
 
   const [characteristics, setCharacteristics] = useState(
     product?.characteristics || [],
@@ -45,6 +80,15 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
       prev.includes(catId)
         ? prev.filter((id) => id !== catId)
         : [...prev, catId],
+    );
+  }
+
+  // Toggle de cor pela bolinha (adiciona ou remove o nome da cor)
+  function toggleColor(colorName) {
+    setColors((prev) =>
+      prev.includes(colorName)
+        ? prev.filter((c) => c !== colorName)
+        : [...prev, colorName],
     );
   }
 
@@ -80,23 +124,6 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
 
   function removeNewFile(index) {
     setNewFiles((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  // Handlers de Cores
-  function handleAddColor() {
-    const trimmed = colorInput.trim();
-    if (!trimmed) return;
-
-    const exists = colors.some(
-      (c) => c.trim().toLowerCase() === trimmed.toLowerCase(),
-    );
-    if (exists) {
-      toast.warning("Essa cor já foi adicionada.");
-      return;
-    }
-
-    setColors((prev) => [...prev, trimmed]);
-    setColorInput("");
   }
 
   // Handlers de Características
@@ -159,6 +186,7 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
 
         toast.update(toastId, { render: "Salvando produto..." });
       }
+
       const finalImages = [...existingImages, ...uploadedUrls];
 
       const payload = {
@@ -167,10 +195,11 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
         price: Number(price),
         categoryIds: selectedCategoryIds,
         images: finalImages,
-        colors,
+        colors, // Agora envia ex: ["marrom", "branco"]
         characteristics,
         productSpecs,
       };
+
       if (isEditing) {
         await api("PUT", `/products/${product.id}`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -341,47 +370,69 @@ export function ProductModal({ product, categories, onClose, onSaved }) {
             )}
           </div>
 
-          {/* Cores */}
+          {/* Cores disponíveis (Bolinhas selecionáveis que salvam o nome da cor) */}
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-700">
-              Cores disponíveis
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={colorInput}
-                onChange={(e) => setColorInput(e.target.value)}
-                onKeyDown={(e) =>
-                  e.key === "Enter" && (e.preventDefault(), handleAddColor())
-                }
-                placeholder="Ex: Preto Fosco"
-                className="flex-1 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm focus:border-zinc-900 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleAddColor}
-                className="rounded-lg bg-zinc-100 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-200"
-              >
-                Adicionar
-              </button>
+            <div className="mb-2 flex items-center justify-between">
+              <label className="block text-sm font-medium text-zinc-700">
+                Cores disponíveis ({colors.length} selecionada
+                {colors.length === 1 ? "" : "s"})
+              </label>
+              {colors.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setColors([])}
+                  className="text-xs text-zinc-500 hover:text-red-600"
+                >
+                  Limpar seleção
+                </button>
+              )}
             </div>
+
+            <div className="flex flex-wrap gap-3">
+              {COLOR_KEYWORDS.map((colorItem) => {
+                const colorName = colorItem.keywords[0];
+                const isSelected = colors.includes(colorName);
+                const isLight =
+                  colorItem.hex === "#F5F5F5" || colorItem.hex === "#D9C7B2";
+
+                return (
+                  <button
+                    key={colorName}
+                    type="button"
+                    onClick={() => toggleColor(colorName)}
+                    title={colorItem.label || colorName}
+                    aria-label={colorItem.label || colorName}
+                    aria-pressed={isSelected}
+                    style={{ backgroundColor: colorItem.hex }}
+                    className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer ${
+                      isSelected
+                        ? "ring-2 ring-[#005CA1] ring-offset-2 border-zinc-400 scale-105"
+                        : "border-zinc-300 hover:scale-105"
+                    }`}
+                  >
+                    {isSelected && (
+                      <span
+                        className={`text-xs font-bold ${
+                          isLight ? "text-zinc-900" : "text-white"
+                        }`}
+                      >
+                        ✓
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Exibe os nomes das cores selecionadas abaixo das bolinhas para confirmação visual */}
             {colors.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {colors.map((color, idx) => (
+                {colors.map((colorName) => (
                   <span
-                    key={idx}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-2.5 py-1 text-xs text-zinc-800"
+                    key={colorName}
+                    className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs capitalize text-zinc-700"
                   >
-                    {color}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setColors((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="text-zinc-500 hover:text-red-600"
-                    >
-                      ×
-                    </button>
+                    {colorName}
                   </span>
                 ))}
               </div>

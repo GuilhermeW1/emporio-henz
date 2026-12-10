@@ -27,7 +27,7 @@ export function PasswordInput({
           value={value}
           onChange={onChange}
           type={passwordVisibility}
-          className="pl-3"
+          className="pl-3 w-full h-full"
           placeholder={placeholder}
         />
         <button type="button" onClick={() => handleChangeVisibility()}>

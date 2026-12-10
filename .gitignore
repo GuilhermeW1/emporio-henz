@@ -1,0 +1,51 @@
+# ==========================================
+# 1. Segurança: Bloqueio de arquivos de ambiente
+# ==========================================
+.env
+*.env
+.env.*
+.env.local
+!.env.example
+
+# ==========================================
+# 2. Dependências
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# 3. Compilação e Builds
+# ==========================================
+dist/
+dist-ssr/
+build/
+*.local
+
+# ==========================================
+# 4. Logs
+# ==========================================
+logs/
+*.log
+
+# ==========================================
+# 5. Arquivos de Sistema Operacional e Compactados
+# ==========================================
+.DS_Store
+Thumbs.db
+*.tar.gz
+*.zip
+
+
+# ==========================================
+# 6. Editores e IDEs
+# ==========================================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
