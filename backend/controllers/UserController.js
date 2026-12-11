@@ -9,8 +9,8 @@ const REFRESH_SECRET =
 
 //cadastro de usuario
 export const registerUser = async (req, res) => {
-  try {
-    const { name, email, password, profile } = req.body ?? {};
+    try {
+        const { name, email, password, profile, phone } = req.body ?? {};
 
     if (!name || !email || !password) {
       return res
@@ -44,32 +44,35 @@ export const registerUser = async (req, res) => {
           }
         }
 
-        if (authHeader && authHeader.startsWith("Bearer ")) {
-            try {
-                const token = authHeader.split(" ")[1];
-                const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-                if (decoded.profile === ProfileType.ADMIN) {
-                    isRequesterAdmin = true;
-                }
-            } catch (error) {
-                return res.status(403).json({
-                    error: "Token invalido ou expirado"
-                });
-            }
+        if (profile === ProfileType.ADMIN && !isRequesterAdmin) {
+            return res.status(403).json({
+                error: "Apenas administradores autenticados podem cadastrar usuários com perfil ADMIN."
+            });
         }
 
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      try {
-        const token = authHeader.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const assignedProfile = isRequesterAdmin && profile ? profile : ProfileType.CLIENT;
 
-        if (decoded.profile === ProfileType.ADMIN) {
-          isRequesterAdmin = true;
-        }
-      } catch (error) {
-        return res.status(403).json({
-          error: "Token invalido ou expirado",
+        //instancia a classe User
+        const userModel = new User(null, name, email, assignedProfile, password, phone);
+
+        //separa o salt e o hash gerados para salvar nas colunas do Prisma
+        const [salt, hash] = userModel.password.split(":");
+
+        const newUser = await prisma.user.create({
+            data: {
+                name: userModel.name,
+                email: userModel.email,
+                phone: userModel.phone,
+                password: hash,
+                salt: salt,
+                profile: userModel.profile,
+                folders: {
+                    create: {
+                        name: "Favoritos",
+                    },
+                },
+            },
+            select: { id: true, name: true, email: true, phone: true, profile: true }
         });
       }
     }

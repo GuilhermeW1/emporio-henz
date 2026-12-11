@@ -26,6 +26,7 @@ model User {
   salt     String      @db.VarChar(64)
   name     String?     @db.VarChar(255)
   email    String?     @unique @db.VarChar(255)
+  phone    String?
   folders  Folder[]
 
   @@map("users")
