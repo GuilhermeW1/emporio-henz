@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { getColorHex } from "../../constants/colors";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "../components/Button";
+import { RecentViewCard } from "../components/RecentViewCart";
 import { api } from "../services/api";
 import { addProductToFolder, getUserFolders } from "../services/folder";
 
@@ -19,6 +20,7 @@ export function Product() {
 
   const [product, setProduct] = useState(initialProduct);
   const [loading, setLoading] = useState(!initialProduct);
+  const [products, setProducts] = useState([]);
   const carouselRef = useRef(null);
 
   const [selectedImage, setSelectedImage] = useState(
@@ -28,7 +30,6 @@ export function Product() {
     initialProduct?.colors?.[0] || "",
   );
   const [visibility, setVisibility] = useState(false);
-  console.log(product);
   useEffect(() => {
     let ignore = false;
 
@@ -49,7 +50,6 @@ export function Product() {
         if (!ignore) setLoading(false);
       }
     }
-
     if (id) {
       loadProduct();
     }
@@ -59,6 +59,20 @@ export function Product() {
     };
   }, [id]);
 
+  useEffect(() => {
+    async function loadRelatedProducts() {
+      try {
+        const data = await api("GET", "/products");
+        if (Array.isArray(data)) {
+          setProducts(data.filter((item) => item.id !== Number(id)));
+        }
+      } catch (error) {
+        console.error("Falha ao carregar produtos relacionados:", error);
+      }
+    }
+
+    loadRelatedProducts();
+  }, [id]);
   const openModal = () => {
     if (!token) {
       toast.info("Faça login para salvar produtos em pastas.");
@@ -89,6 +103,11 @@ export function Product() {
   if (!product) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-zinc-600">
+        <title>{`${product.name} | Empório Henz`}</title>
+        <meta
+          name="description"
+          content={product.description?.slice(0, 155) || product.name}
+        />
         <p>Produto não encontrado.</p>
         <button
           type="button"
@@ -154,6 +173,11 @@ export function Product() {
 
   return (
     <div className="relative lg:max-w-300 lg:mx-auto">
+      <title>{`${product.name} | Empório Henz`}</title>
+      <meta
+        name="description"
+        content={product.description?.slice(0, 155) || product.name}
+      />
       {/* MOBILE */}
       <div className="relative block lg:hidden">
         {/* Botão Voltar (topo esquerdo) */}
@@ -425,7 +449,11 @@ export function Product() {
 
         <div className="mt-8 mb-17">
           <span className="font-bold block mb-1">Você também pode gostar</span>
-          {/* <RecentViewCard /> */}
+          <div className="flex gap-4 overflow-x-auto px-4 pb-4 snap-x snap-mandatory scroll-pl-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden  lg:overflow-visible lg:px-0 lg:[&>*:nth-child(n+5)]:hidden">
+            {products.map((prod) => (
+              <RecentViewCard key={prod.id} product={prod} />
+            ))}
+          </div>
         </div>
       </div>
 

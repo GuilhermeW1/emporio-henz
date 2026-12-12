@@ -1,6 +1,11 @@
 export function AboutUs() {
   return (
     <div className="w-full mb-12">
+      <title>Sobre Nós | Emoório Henz</title>
+      <meta
+        name="description"
+        content="Uma breve história da loja e seus criadores."
+      />
       {/* mobile */}
       <div className="bg-[url('/aboutUs/AboutUsBackground.png')] bg-cover w-full h-68 flex justify-center items-center lg:hidden">
         <img

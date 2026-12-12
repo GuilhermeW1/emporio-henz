@@ -143,6 +143,8 @@ export function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
+      <title>Admin | Emoório Henz</title>
+      <meta name="description" content="admin." />
       {/* Cabeçalho com os 2 botões de alternância */}
       <div className="mb-8 flex items-center justify-between border-b border-zinc-200 pb-5">
         <div>

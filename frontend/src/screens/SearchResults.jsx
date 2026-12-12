@@ -153,6 +153,8 @@ export function SearchResults() {
   // Conteúdo reutilizado na Sidebar (Desktop) e no Drawer (Mobile)
   const renderFiltersContent = () => (
     <div className="space-y-6">
+      <title>Pesquisa | Empório Henz</title>
+      <meta name="description" content="Resultado da busca por termos." />
       {/* Filtro: Categoria */}
       {categories.length > 0 && (
         <div>

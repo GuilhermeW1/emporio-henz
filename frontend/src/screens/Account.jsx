@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthContext";
+import { formatPhone } from "../../utils/formatPhone";
 //TODO: logica de mostrar dados de usuario ou pedir para entrar na conta
 export function Account() {
   const { user, signOut } = useAuth();
@@ -13,6 +14,8 @@ export function Account() {
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex justify-end transition-opacity">
+      <title>Conta | Emoório Henz</title>
+      <meta name="description" content="Informações da conta do usuário." />
       <div className="w-full lg:w-1/2 lg:max-w-xl h-full bg-white overflow-y-auto p-6 lg:p-10 shadow-2xl relative flex flex-col justify-start">
         <div className="flex items-center gap-4 mb-8 border-b pb-4 border-gray-100">
           <button
@@ -72,20 +75,13 @@ export function Account() {
               <div className="flex gap-3 mt-7">
                 <img src="/whatsapp.svg" alt="whatsapp" className="h-7 w-7 " />
                 <div>
-                  <span className="font-bold">+5551999999999</span>
-                  <span className="opacity-50 block">
-                    Número que você recebe os códicos de verificação e as
-                    comunicações.
+                  <span className="font-bold">
+                    {user
+                      ? formatPhone(user?.phone)
+                      : formatPhone("51999999999")}
                   </span>
-                </div>
-              </div>
-
-              <div className="flex gap-3 mt-7">
-                <img src="/IA.svg" alt="whatsapp" className="h-7 w-7 " />
-                <div>
-                  <span className="font-bold">00/00/0000</span>
                   <span className="opacity-50 block">
-                    Número que você recebe os códicos de verificação e as
+                    Número que você recebe os códigos de verificação e as
                     comunicações.
                   </span>
                 </div>

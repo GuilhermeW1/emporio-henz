@@ -97,6 +97,8 @@ export function CategoryModal({ category, onClose, onSaved }) {
   }
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <title>Admin | Emoório Henz</title>
+      <meta name="description" content="admin." />
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
         <h2 className="mb-4 text-lg font-bold text-zinc-900">
           {isEditing ? "Editar Categoria" : "Nova Categoria"}
