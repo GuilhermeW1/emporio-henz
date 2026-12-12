@@ -111,7 +111,7 @@ export function Home() {
 
         <section className="mx-auto w-full max-w-[1200px] py-6">
           <h2 className="mb-4 px-4 text-base font-bold text-[#1D1D24] lg:px-0 lg:text-xl">
-            Vistos recentemente
+            Mais relevantes
           </h2>
 
           {/* Mobile: carrossel horizontal com snap | Desktop: linha fixa sem scroll (máx. 4 cards) */}
