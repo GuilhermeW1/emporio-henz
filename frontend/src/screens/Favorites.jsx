@@ -45,7 +45,9 @@ export function Favorites() {
       try {
         const data = await api("GET", "/products");
         if (Array.isArray(data)) {
-          setProducts(data.filter((item) => item.id !== Number(id)));
+          setProducts(
+            data.filter((item) => item.id !== Number(id)).slice(0, 4),
+          );
         }
       } catch (error) {
         console.error("Falha ao carregar produtos relacionados:", error);

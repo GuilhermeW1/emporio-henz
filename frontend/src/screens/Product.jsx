@@ -64,7 +64,9 @@ export function Product() {
       try {
         const data = await api("GET", "/products");
         if (Array.isArray(data)) {
-          setProducts(data.filter((item) => item.id !== Number(id)));
+          setProducts(
+            data.filter((item) => item.id !== Number(id)).slice(0, 4),
+          );
         }
       } catch (error) {
         console.error("Falha ao carregar produtos relacionados:", error);
@@ -406,7 +408,9 @@ export function Product() {
                   Visite nossa loja e conheça de perto a qualidade dos materiais
                 </span>
                 <a
-                  href="#localizacao"
+                  href="https://maps.app.goo.gl/XSAqhDAUUes6aAqi7"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-1 text-[#005CA1] text-sm font-medium"
                 >
                   <img src="/localPin.png" alt="pin" />

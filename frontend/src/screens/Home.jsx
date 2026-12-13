@@ -14,7 +14,8 @@ export function Home() {
           api("GET", "/categories"),
           api("GET", "/products"),
         ]);
-        setProducts(productData);
+
+        setProducts(productData.slice(0, 4));
         setCategories(categoryData);
       } catch (error) {
         console.error("Falha ao carregar categorias", error);
