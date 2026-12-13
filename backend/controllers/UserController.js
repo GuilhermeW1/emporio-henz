@@ -9,8 +9,8 @@ const REFRESH_SECRET =
 
 //cadastro de usuario
 export const registerUser = async (req, res) => {
-    try {
-        const { name, email, password, profile, phone } = req.body ?? {};
+  try {
+    const { name, email, password, profile, phone } = req.body ?? {};
 
     if (!name || !email || !password) {
       return res
@@ -23,56 +23,23 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ error: "E-mail já cadastrado." });
     }
 
-        let isRequesterAdmin = false;
-        const authHeader = req.headers.authorization;
-        const token = 
-          req.cookies?.token ||
-          (authHeader && authHeader.startsWith("Bearer ")
-          ? authHeader.split(" ")[1]
-          : null);
+    let isRequesterAdmin = false;
+    const authHeader = req.headers.authorization;
+    const token =
+      req.cookies?.token ||
+      (authHeader && authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : null);
 
-        if (token) {
-          try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            if (decoded.profile === ProfileType.ADMIN) {
-              isRequesterAdmin = true;              
-            }
-          } catch (error) {
-            return res.status(403).json({
-              error: "Token invalidado ou expirado",
-            });
-          }
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (decoded.profile === ProfileType.ADMIN) {
+          isRequesterAdmin = true;
         }
-
-        if (profile === ProfileType.ADMIN && !isRequesterAdmin) {
-            return res.status(403).json({
-                error: "Apenas administradores autenticados podem cadastrar usuários com perfil ADMIN."
-            });
-        }
-
-        const assignedProfile = isRequesterAdmin && profile ? profile : ProfileType.CLIENT;
-
-        //instancia a classe User
-        const userModel = new User(null, name, email, assignedProfile, password, phone);
-
-        //separa o salt e o hash gerados para salvar nas colunas do Prisma
-        const [salt, hash] = userModel.password.split(":");
-
-        const newUser = await prisma.user.create({
-            data: {
-                name: userModel.name,
-                email: userModel.email,
-                phone: userModel.phone,
-                password: hash,
-                salt: salt,
-                profile: userModel.profile,
-                folders: {
-                    create: {
-                        name: "Favoritos",
-                    },
-                },
-            },
-            select: { id: true, name: true, email: true, phone: true, profile: true }
+      } catch (error) {
+        return res.status(403).json({
+          error: "Token invalidado ou expirado",
         });
       }
     }
@@ -87,16 +54,24 @@ export const registerUser = async (req, res) => {
     const assignedProfile =
       isRequesterAdmin && profile ? profile : ProfileType.CLIENT;
 
-    //instancia a classe User
-    const userModel = new User(null, name, email, assignedProfile, password);
+    // Instancia a classe User
+    const userModel = new User(
+      null,
+      name,
+      email,
+      assignedProfile,
+      password,
+      phone,
+    );
 
-    //separa o salt e o hash gerados para salvar nas colunas do Prisma
+    // Separa o salt e o hash gerados para salvar nas colunas do Prisma
     const [salt, hash] = userModel.password.split(":");
 
     const newUser = await prisma.user.create({
       data: {
         name: userModel.name,
         email: userModel.email,
+        phone: userModel.phone,
         password: hash,
         salt: salt,
         profile: userModel.profile,
@@ -106,11 +81,11 @@ export const registerUser = async (req, res) => {
           },
         },
       },
-      select: { id: true, name: true, email: true, profile: true },
+      select: { id: true, name: true, email: true, phone: true, profile: true },
     });
 
     return res.status(201).json({
-      message: "Usuario cadastrado com sucesso!",
+      message: "Usuário cadastrado com sucesso!",
       user: newUser,
     });
   } catch (error) {
@@ -142,6 +117,7 @@ export const loginUser = async (req, res) => {
       dbUser.email,
       dbUser.profile,
       storedPasswordCombined,
+      dbUser.phone,
     );
 
     //valida a senha enviada
@@ -152,23 +128,13 @@ export const loginUser = async (req, res) => {
     const { token, refreshToken } = generateTokens(userInstance);
 
     res.cookie("refreshToken", refreshToken, refreshCookieOptions);
-    //gera token com dados do User
-    // const token = jwt.sign(
-    //   {
-    //     id: userInstance.id,
-    //     email: userInstance.email,
-    //     profile: userInstance.profile,
-    //   },
-    //   process.env.JWT_SECRET,
-    //   { expiresIn: "8h" },
-    // );
 
     //salva token em cookie
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax", 
-      maxAge: 8*60*60*1000,
+      sameSite: "lax",
+      maxAge: 8 * 60 * 60 * 1000,
     });
 
     return res.status(200).json({
@@ -179,6 +145,7 @@ export const loginUser = async (req, res) => {
         name: userInstance.name,
         email: userInstance.email,
         profile: userInstance.profile,
+        phone: userInstance.phone,
       },
     });
   } catch (error) {

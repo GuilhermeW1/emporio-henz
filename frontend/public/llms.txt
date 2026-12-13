@@ -1,0 +1,14 @@
+# Empório Henz
+
+> Loja de móveis e acabamentos com fabricação própria em 20 dias úteis, entrega e montagem inclusas.
+
+## Páginas Principais
+- [Início](https://emporiohenz.roveda.dev/): Catálogo principal, lançamentos e destaques.
+- [Catálogo Completo](https://emporiohenz.roveda.dev/busca): Busca de produtos por nome, categoria, cor e faixa de preço.
+- [Sobre Nós](https://emporiohenz.roveda.dev/sobre): História da Empório Henz, materiais utilizados e showroom.
+
+## Condições Comerciais e Atendimento
+- **Prazo de fabricação:** 20 dias úteis.
+- **Entrega e montagem:** Inclusas no pedido.
+- **Orçamentos e vendas:** Atendimento direto via WhatsApp nas páginas de cada produto.
+- **Amostras físicas:** Disponíveis na loja física para avaliação de cores e acabamentos.

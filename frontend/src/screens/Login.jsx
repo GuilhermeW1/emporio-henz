@@ -41,6 +41,8 @@ export function Login() {
 
   return (
     <div className="flex w-screen bg-[#E0E0E0] pt-12 pr-12 pl-12 pb-15">
+      <title>Login | Emoório Henz</title>
+      <meta name="description" content="Logar usuario." />
       <form
         onSubmit={login}
         className=" bg-white mx-auto w-full rounded-2xl flex-col pt-12 flex items-center pb-12 max-w-[935px] lg:px-30 px-2"

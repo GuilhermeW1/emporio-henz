@@ -4,7 +4,6 @@ import cors from "cors";
 import "dotenv/config";
 import ex from "express";
 import path from "path";
-import cookieParser from "cookie-parser";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import folderRoutes from "./routes/folderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -17,14 +16,12 @@ const app = ex();
 //middlewares
 const allowedOrigins = [
   "http://localhost:4173",
+  "http://localhost:3001",
   process.env.ORIGEM_DO_FRONTEND,
 ];
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(ex.json());
-app.use(cors({
-  origin: "http://localhost:3001",
-  credentials: true,
-}));
+
 app.use(cookieParser());
 
 //rota de verificacao do server
