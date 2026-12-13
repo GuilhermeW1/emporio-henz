@@ -24,4 +24,3 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://seusite.com.br/sitemap.xml
