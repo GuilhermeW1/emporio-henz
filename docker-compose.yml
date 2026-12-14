@@ -42,6 +42,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@exemplo.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-SenhaAdminSuperSegura123}
       JWT_SECRET: ${JWT_SECRET:-emporio_jwt_secret_token_seguro_2026}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-emporio_jwt_refresh_token_secret_2026}
     ports:
       - "${BACKEND_PORT:-3001}:3001"
     networks:
@@ -55,7 +56,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: /api
+        VITE_API_URL: ""
     container_name: emporio_frontend
     restart: unless-stopped
     depends_on:
