@@ -29,15 +29,15 @@ app.get("/health", (req, res) => {
   res.json({ ok: true });
 });
 
-app.use("/api/users", userRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/products", productRoutes);
+app.use(["/api/users", "/users"], userRoutes);
+app.use(["/api/categories", "/categories"], categoryRoutes);
+app.use(["/api/products", "/products"], productRoutes);
 //app.use("/api/product-images", productImageRoutes);
 
 app.use("/uploads", ex.static(path.resolve(process.cwd(), "uploads")));
 app.use("/api/upload", uploadRoutes);
 
-app.use("/api/folders", folderRoutes);
+app.use(["/api/folders", "/folders"], folderRoutes);
 
 app.listen(3001, () => {
   console.log(`API ouvindo em http://localhost:3001`);
