@@ -28,7 +28,7 @@ export function Home() {
   }, []);
 
   function handleCategoryClick(category) {
-    navigate(`/busca?categoryName=${encodeURIComponent(category.name)}`);
+    navigate(`/busca?categoryId=${encodeURIComponent(category.id)}`);
   }
 
   return (
