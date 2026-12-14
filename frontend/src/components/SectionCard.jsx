@@ -1,6 +1,10 @@
-export function SectionCard({ imgPath, name }) {
+export function SectionCard({ imgPath, name, onClick }) {
   return (
-    <div className="flex flex-col justify-between h-[182px] w-[182px] lg:w-[190px] lg:h-[190px] bg-[#F2F8FD] border border-[#123854]/30 rounded-xl overflow-hidden">
+    <button
+      onClick={onClick}
+      type="button"
+      className="flex flex-col justify-between h-[182px] w-[182px] lg:w-[190px] lg:h-[190px] bg-[#F2F8FD] border border-[#123854]/30 rounded-xl overflow-hidden cursor-pointer"
+    >
       {" "}
       <div className="flex-1 flex items-center justify-center overflow-hidden">
         <img
@@ -13,6 +17,6 @@ export function SectionCard({ imgPath, name }) {
         <span className="text-sm text-white">{name}</span>
         <img src="/arrow.svg" alt="arrow" className="max-w-4 max-h-4" />
       </div>
-    </div>
+    </button>
   );
 }

@@ -43,6 +43,8 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-SenhaAdminSuperSegura123}
       JWT_SECRET: ${JWT_SECRET:-emporio_jwt_secret_token_seguro_2026}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-emporio_jwt_refresh_token_secret_2026}
+    volumes:
+      - uploads_data:/app/uploads
     ports:
       - "${BACKEND_PORT:-3001}:3001"
     networks:
@@ -71,6 +73,8 @@ services:
 # ==============================================================================
 volumes:
   postgres_data:
+    driver: local
+  uploads_data:
     driver: local
 
 # ==============================================================================

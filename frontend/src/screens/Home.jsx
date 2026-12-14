@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { HighlightCard } from "../components/HighlightCard";
 import { RecentViewCard } from "../components/RecentViewCart";
 import { SectionCard } from "../components/SectionCard";
@@ -7,6 +8,7 @@ import { api } from "../services/api";
 export function Home() {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const navigate = useNavigate();
   useEffect(() => {
     async function getCategories() {
       try {
@@ -24,6 +26,10 @@ export function Home() {
 
     getCategories();
   }, []);
+
+  function handleCategoryClick(category) {
+    navigate(`/busca?categoryName=${encodeURIComponent(category.name)}`);
+  }
 
   return (
     <>
@@ -87,6 +93,7 @@ export function Home() {
                 key={category.id}
                 name={category.name}
                 imgPath={category.imageUrl}
+                onClick={() => handleCategoryClick(category)}
               />
             );
           })}
