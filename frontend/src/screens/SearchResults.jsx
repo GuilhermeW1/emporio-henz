@@ -256,16 +256,16 @@ export function SearchResults() {
           Filtrar
         </button>
 
-        {activeFiltersCount > 0 && (
-          <button
-            type="button"
-            onClick={handleClearFilters}
-            className="flex w-full items-center justify-center gap-1.5 py-1 text-xs font-medium text-gray-600 hover:text-[#005CA1] cursor-pointer"
-          >
-            <span>✕</span>
-            <span>Limpar filtros</span>
-          </button>
-        )}
+        {/* {activeFiltersCount > 0 && ( */}
+        <button
+          type="button"
+          onClick={handleClearFilters}
+          className="flex w-full items-center justify-center gap-1.5 py-1 text-xs font-medium text-gray-600 hover:text-[#005CA1] cursor-pointer"
+        >
+          <span>✕</span>
+          <span>Limpar filtros</span>
+        </button>
+        {/* )} */}
       </form>
     </div>
   );
